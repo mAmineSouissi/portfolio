@@ -295,12 +295,21 @@ export const awards = [
   },
 ];
 
-export const certifications = [
+// newest first; url is optional (only shown when the certificate can be verified online)
+export const certifications: { title: string; issuer: string; date: string; url?: string }[] = [
+  { title: "Hedera Certified Developer Associate (HCDA)", issuer: "Hedera", date: "2026-11" },
+  { title: "Hedera Certified Foundation (HCF)", issuer: "Hedera", date: "2026-11" },
   {
     title: "Fundamentals of Deep Learning",
     issuer: "NVIDIA Deep Learning Institute",
     date: "2026-11",
     url: "https://learn.nvidia.com/certificates?id=g1mMWL3gQiObw_-tPdKIhA",
+  },
+  {
+    title: "Hedera Developer Course",
+    issuer: "The Hashgraph Association",
+    date: "2025-05",
+    url: "https://hashscan.io/mainnet/token/0.0.3872504/3942",
   },
 ];
 
