@@ -1,7 +1,9 @@
 import { ImageResponse } from "next/og";
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { profile } from "@/lib/data";
 
-export const alt = `${profile.name}, ${profile.role}. Open to full-stack and mobile roles.`;
+export const alt = `${profile.name}, ${profile.role}. Open to full-time roles & PFE.`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -23,7 +25,10 @@ export default async function Image() {
   const headline = "FULL-STACK, END TO END.";
   const name = profile.name.toUpperCase();
   const display = await googleFont("Unbounded", 800, headline + name + "MA.S");
-  const body = await googleFont("Archivo", 500, profile.tagline + "Open to full-stack and mobile roles · Tunisia");
+  const body = await googleFont("Archivo", 500, profile.tagline + "Open to full-time roles & PFE · Tunisia");
+
+  // textless backdrop generated with Higgsfield; all text stays real so it renders crisp
+  const bg = await readFile(join(process.cwd(), "assets/og-bg.jpg"), "base64");
 
   const fonts = [
     display && { name: "Unbounded", data: display, weight: 800 as const, style: "normal" as const },
@@ -40,7 +45,9 @@ export default async function Image() {
           flexDirection: "column",
           justifyContent: "space-between",
           padding: 72,
-          background: "linear-gradient(120deg, #100e0c 45%, #2e2011 100%)",
+          backgroundColor: "#100e0c",
+          backgroundImage: `url(data:image/jpeg;base64,${bg})`,
+          backgroundSize: "1200px 630px",
           color: "#f3ece2",
           fontFamily: "Archivo",
         }}
@@ -61,7 +68,7 @@ export default async function Image() {
             }}
           >
             <div style={{ width: 12, height: 12, borderRadius: 999, background: "#c6ff3d" }} />
-            Open to full-stack and mobile roles
+            Open to full-time roles & PFE
           </div>
         </div>
 

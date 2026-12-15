@@ -20,6 +20,8 @@ export default function WorkAct() {
   const host = new URL(sel.liveUrl!).host;
   const [liveFor, setLiveFor] = useState<string | null>(null);
   const showLive = liveFor === sel.title;
+  const [clipFor, setClipFor] = useState<string | null>(null);
+  const showClip = clipFor === sel.title && !showLive;
   useEffect(() => {
     if (!showLive) unlockPageScroll();
   }, [showLive]);
@@ -88,6 +90,30 @@ export default function WorkAct() {
                   className={`object-cover ${k === i ? "wipe-in z-10" : "opacity-0"}`}
                 />
               ))}
+              {/* the clip only loads and plays when the visitor asks for it */}
+              {sel.video && !showLive &&
+                (showClip ? (
+                  <video
+                    key={sel.video}
+                    src={sel.video}
+                    poster={sel.image}
+                    autoPlay
+                    muted
+                    loop
+                    playsInline
+                    onClick={() => setClipFor(null)}
+                    aria-label={`Screen recording of ${sel.title}; click to stop`}
+                    className="absolute inset-0 z-10 h-full w-full cursor-pointer object-cover"
+                  />
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setClipFor(sel.title)}
+                    className="btn btn--primary absolute left-1/2 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2 shadow-lg"
+                  >
+                    ▶ Watch it scroll
+                  </button>
+                ))}
               {showLive && (
                 <iframe
                   {...liveFrameHover}

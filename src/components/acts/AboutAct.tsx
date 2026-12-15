@@ -3,13 +3,14 @@
 import { resumeOpenStore } from "@/lib/store";
 
 import Image from "next/image";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { awards, profile } from "@/lib/data";
 import Token from "@/components/hunt/Token";
 import Window from "@/components/surface/Window";
 
 export default function AboutAct() {
   const root = useRef<HTMLElement>(null);
+  const [wink, setWink] = useState(0); // >0 plays the animation; bumping it remounts the gif so it restarts
 
   const onMove = (e: React.PointerEvent) => {
     if (e.pointerType !== "mouse" || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -99,14 +100,27 @@ export default function AboutAct() {
               <Window title="preview: about.md" className="pointer-events-auto">
               <div className="flex flex-col gap-5 p-5 sm:p-6">
                 <div className="flex items-center gap-4">
-                  <Image
-                    src={profile.avatar}
-                    alt={`Illustrated portrait of ${profile.name}`}
-                    width={72}
-                    height={72}
-                    priority
-                    className="dark-invert h-[72px] w-[72px] rounded-full border border-[var(--sc-hairline-strong)] bg-[var(--surface-2)] object-cover"
-                  />
+                  <button
+                    type="button"
+                    aria-label="Say hi"
+                    onPointerEnter={(e) => e.pointerType === "mouse" && setWink((n) => n + 1)}
+                    onPointerLeave={(e) => e.pointerType === "mouse" && setWink(0)}
+                    onFocus={() => setWink((n) => n + 1)}
+                    onBlur={() => setWink(0)}
+                    onClick={() => setWink((n) => n + 1)}
+                    className="shrink-0 rounded-full transition-transform hover:scale-105 active:scale-95"
+                  >
+                    <Image
+                      key={wink}
+                      src={wink ? "/avatar-anim.gif" : profile.avatar}
+                      alt={`Illustrated portrait of ${profile.name}`}
+                      width={72}
+                      height={72}
+                      priority
+                      unoptimized={wink > 0}
+                      className="h-[72px] w-[72px] rounded-full border border-[var(--sc-hairline-strong)] bg-[#e8e0d2] object-cover"
+                    />
+                  </button>
                   <div>
                     <p className="text-lg font-bold leading-tight">{profile.name}</p>
                     <p className="mt-1 flex items-center gap-2 text-[var(--sc-ink-soft)]">
