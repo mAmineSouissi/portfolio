@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useT } from "@/lib/i18n";
 
 export default function ThemeToggle() {
   const [theme, setTheme] = useState<"dark" | "light">("dark");
+  const t = useT();
 
   useEffect(() => {
     const stored = localStorage.getItem("theme") as "dark" | "light" | null;
@@ -22,7 +24,8 @@ export default function ThemeToggle() {
   return (
     <button
       onClick={toggle}
-      aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+      aria-label={theme === "dark" ? t("Switch to light mode", "Passer en mode clair") : t("Switch to dark mode", "Passer en mode sombre")}
+      data-theme-toggle
       data-cursor="hover"
       className="pointer-events-auto flex h-8 w-8 items-center justify-center rounded-full border border-[var(--sc-hairline-strong)] bg-[var(--sc-surface)] text-[var(--sc-ink)] transition-colors hover:border-[var(--sc-accent)] hover:text-[var(--sc-accent)]"
     >

@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/lib/i18n";
 import { useEffect, useRef, useState } from "react";
 import { gsap } from "@/lib/gsap";
 
@@ -19,6 +20,7 @@ const OUT = 0.4; // <= HOLD keeps two words on screen at most; HOLD + OUT >= IN 
 export default function Loader() {
   const root = useRef<HTMLDivElement>(null);
   const [done, setDone] = useState(false);
+  const t = useT();
 
   useEffect(() => {
     if (document.documentElement.hasAttribute("data-minted")) {
@@ -128,7 +130,7 @@ export default function Loader() {
     <div
       ref={root}
       role="status"
-      aria-label="Loading Mohamed Amine Souissi's portfolio"
+      aria-label={t("Loading Mohamed Amine Souissi's portfolio", "Chargement du portfolio de Mohamed Amine Souissi")}
       className="loader fixed inset-0 z-[1100] grid place-items-center overflow-hidden bg-[var(--sc-canvas)]"
     >
       {/* a slow warm light that rises with the opening */}
@@ -159,7 +161,7 @@ export default function Loader() {
           ))}
           <span data-name className="invisible absolute overflow-hidden pb-[0.12em]">
             <span data-name-inner className="headline block text-[clamp(2.6rem,9vw,7rem)] text-[var(--sc-ink)] will-change-transform">
-              Hi, I&apos;m <span className="text-[var(--sc-accent)]">Amine</span>.
+              {t("Hi, I'm", "Salut, moi c'est")} <span className="text-[var(--sc-accent)]">Amine</span>.
             </span>
           </span>
         </div>
@@ -174,7 +176,7 @@ export default function Loader() {
             000
           </span>
         </div>
-        <p className="mono text-[0.75rem] text-[var(--sc-ink-soft)]">Full-stack developer · opening workspace · click to skip</p>
+        <p className="mono text-[0.75rem] text-[var(--sc-ink-soft)]">{t("Full-stack developer · opening workspace · click to skip", "Développeur full-stack · ouverture de l'espace de travail · cliquez pour passer")}</p>
       </div>
     </div>
   );

@@ -5,11 +5,12 @@ import { techFilterStore, toggleTech, useStore } from "@/lib/store";
 import Token from "@/components/hunt/Token";
 import Window from "@/components/surface/Window";
 import { huntStore } from "@/lib/tokens";
+import { useT } from "@/lib/i18n";
 
 function MasValue() {
   const { found, ready } = useStore(huntStore);
   if (ready && found.includes("stack")) return <span className="t-str">&quot;mined&quot;</span>;
-  return <Token id="stack" size={22} />;
+  return <Token id="stack" size={22} className="-my-2 align-middle" />;
 }
 
 const usage = (() => {
@@ -26,12 +27,13 @@ const key = (k: string) => k.toLowerCase().replace(/[^a-z]+/g, "_").replace(/_$/
 
 function Str({ value }: { value: string }) {
   const active = useStore(techFilterStore);
+  const t = useT();
   return (
     <button
       type="button"
       onClick={() => toggleTech(value)}
       aria-pressed={active === value}
-      title={`Highlight everything built with ${value}`}
+      title={t(`Highlight everything built with ${value}`, `Mettre en avant tout ce qui utilise ${value}`)}
       className={`rounded-[4px] px-0.5 underline-offset-4 hover:underline ${active === value ? "bg-[var(--sc-accent)] text-[var(--sc-accent-ink)]" : "t-str"}`}
     >
       &quot;{value}&quot;
@@ -40,14 +42,17 @@ function Str({ value }: { value: string }) {
 }
 
 export default function StackAct() {
+  const t = useT();
   return (
     <section id="stack" data-file="stack" data-sc-act="flow" className="act-pad">
-      <div className="mx-auto grid w-full max-w-6xl gap-5 lg:grid-cols-[1fr_1.2fr]">
-        <div className="lg:pt-10">
-          <h2 className="headline text-[clamp(1.8rem,3.8vw,3rem)]">The stack, counted.</h2>
+      <div className="mx-auto grid w-full max-w-6xl gap-5 xl:grid-cols-[1fr_1.2fr]">
+        <div className="self-start xl:sticky xl:top-24 xl:pt-10">
+          <h2 className="headline text-[clamp(1.8rem,3.8vw,3rem)]">{t("The stack, counted.", "La stack, comptée.")}</h2>
           <p className="mt-3 max-w-[40ch] text-lg text-[var(--sc-ink-soft)]">
-            Each number is how many of my projects and jobs actually used that tool, computed from the work on this
-            page. Click any name to highlight it everywhere.
+            {t(
+              "Each number is how many of my projects and jobs actually used that tool, computed from the work on this page. Click any name to highlight it everywhere.",
+              "Chaque nombre indique combien de mes projets et postes ont réellement utilisé cet outil, calculé à partir du travail présenté sur cette page. Cliquez sur un nom pour le mettre en avant partout."
+            )}
           </p>
         </div>
 
@@ -59,12 +64,10 @@ export default function StackAct() {
             </p>
             <ul className="stack-bars pl-10" data-sc-in>
               {usage.map((u, i) => (
-                <li key={u.name} className="grid grid-cols-[minmax(0,13rem)_1fr] items-center gap-3">
+                <li key={u.name} className="grid grid-cols-[minmax(0,18ch)_1fr] items-center gap-3">
                   <span className="truncate">
                     <Str value={u.name} />:{" "}
-                    <span className="t-num" data-sc-count={`0 ${u.n}`} data-sc-cue="0.08">
-                      {u.n}
-                    </span>
+                    <span className="t-num">{u.n}</span>
                     {i < usage.length - 1 ? "," : ""}
                   </span>
                   <span aria-hidden className="flex items-center gap-2">
@@ -82,28 +85,21 @@ export default function StackAct() {
             </ul>
             <p className="pl-5">{"},"}</p>
             {skills.map((g) => (
-              <div key={g.category} className="pl-5">
+              <p key={g.category} className="pl-10 -indent-5">
                 <span className="t-key">&quot;{key(g.category)}&quot;</span>: [
-                <span className="inline">
-                  {g.items.map((item, i) => (
-                    <span key={item}>
+                {g.items.map((item, i) => (
+                  <span key={item}>
+                    <span className="whitespace-nowrap">
                       <Str value={item} />
-                      {i < g.items.length - 1 ? ", " : ""}
-                    </span>
-                  ))}
-                </span>
-                ]{g.category === "Data & Tools" ? (
-                  <>
-                    ,
-                    <p className="flex items-center gap-1">
-                      <span className="t-key">&quot;$MAS&quot;</span>: <MasValue />
-                    </p>
-                  </>
-                ) : (
-                  ","
-                )}
-              </div>
+                      {i < g.items.length - 1 ? "," : "],"}
+                    </span>{" "}
+                  </span>
+                ))}
+              </p>
             ))}
+            <p className="pl-5">
+              <span className="t-key">&quot;$MAS&quot;</span>: <MasValue />
+            </p>
             <p>{"}"}</p>
           </div>
         </Window>

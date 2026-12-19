@@ -6,6 +6,7 @@ import { drawerStore, openPeek, useStore, walletOpenStore, resumeOpenStore } fro
 import { scrollToId } from "@/lib/scroll";
 import { TOKENS, huntStore, markHintsUsed } from "@/lib/tokens";
 import { activeFileStore } from "./Engine";
+import { useT } from "@/lib/i18n";
 
 const ext = (name: string) => name.split(".").pop();
 const slug = (title: string) => title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
@@ -30,6 +31,7 @@ function FileIcon({ name }: { name: string }) {
 function Wallet() {
   const { found, ready, hintsUsed } = useStore(huntStore);
   const [hints, setHints] = useState(false);
+  const t = useT();
   const complete = found.length === TOKENS.length;
   if (!ready) return null;
 
@@ -38,30 +40,33 @@ function Wallet() {
       <h2 id="wallet-h" className="label mb-3 flex items-center justify-between">
         WALLET <span className="text-[var(--sc-ink)]">{found.length}/{TOKENS.length}</span>
       </h2>
-      <ol className="mb-3 flex gap-1.5" aria-label="Chain progress">
-        {TOKENS.map((t, i) => {
-          const got = found.includes(t.id);
+      <ol className="mb-3 flex gap-1.5" aria-label={t("Chain progress", "Progression de la chaîne")}>
+        {TOKENS.map((tok, i) => {
+          const got = found.includes(tok.id);
           return (
             <li
-              key={t.id}
+              key={tok.id}
               className={`mono grid h-8 flex-1 place-items-center rounded-[var(--sc-r-sm)] border text-[0.7rem] ${
                 got ? "border-[var(--sc-accent)] bg-[var(--sc-accent)] text-[var(--sc-accent-ink)]" : "border-dashed border-[var(--sc-hairline-strong)] text-[var(--sc-ink-soft)]"
               }`}
             >
               {String(i + 1).padStart(2, "0")}
-              <span className="sr-only">{got ? " found" : " not found"}</span>
+              <span className="sr-only">{got ? t(" found", " trouvé") : t(" not found", " pas trouvé")}</span>
             </li>
           );
         })}
       </ol>
       {complete ? (
         <button type="button" onClick={() => walletOpenStore.set(true)} className="btn btn--primary h-10 w-full justify-center text-[0.85rem]">
-          Mint your card
+          {t("Mint your card", "Frapper votre carte")}
         </button>
       ) : (
         <>
           <p className="text-[0.85rem] leading-snug text-[var(--sc-ink-soft)]">
-            Five bronze tokens are hidden in this workspace. Find them all to mint a card.
+            {t(
+              "Four bronze tokens are hidden in this workspace. Find them all to mint a card.",
+              "Quatre jetons en bronze sont cachés dans cet espace. Trouvez-les tous pour frapper une carte."
+            )}
           </p>
           <button
             type="button"
@@ -72,14 +77,14 @@ function Wallet() {
             }}
             className="mono mt-2 block text-left text-[0.8rem] text-[var(--sc-accent)] hover:underline"
           >
-            {hints ? "hide hints" : hintsUsed ? "show hints" : "show hints (noted on your card)"}
+            {hints ? t("hide hints", "masquer les indices") : hintsUsed ? t("show hints", "voir les indices") : t("show hints (noted on your card)", "voir les indices (noté sur votre carte)")}
           </button>
           {hints && (
             <ul className="mt-2 space-y-1.5">
-              {TOKENS.filter((t) => !found.includes(t.id)).map((t) => (
-                <li key={t.id} className="text-[0.82rem] leading-snug">
-                  <span className="mono text-[var(--sc-accent)]">{t.where}</span>{" "}
-                  <span className="text-[var(--sc-ink-soft)]">{t.hint}</span>
+              {TOKENS.filter((tok) => !found.includes(tok.id)).map((tok) => (
+                <li key={tok.id} className="text-[0.82rem] leading-snug">
+                  <span className="mono text-[var(--sc-accent)]">{tok.where}</span>{" "}
+                  <span className="text-[var(--sc-ink-soft)]">{t(tok.hint, tok.hintFr)}</span>
                 </li>
               ))}
             </ul>
@@ -168,6 +173,7 @@ function Explorer({ onNavigate }: { onNavigate?: () => void }) {
 
 export default function Sidebar() {
   const drawer = useStore(drawerStore);
+  const t = useT();
 
   useEffect(() => {
     if (!drawer) return;
@@ -179,17 +185,17 @@ export default function Sidebar() {
   return (
     <>
       <aside
-        aria-label="Explorer"
+        aria-label={t("Explorer", "Explorateur")}
         className="fixed bottom-[var(--chrome-bottom)] left-0 top-[var(--chrome-top)] z-40 hidden w-[var(--side-w)] border-r border-[var(--sc-hairline)] bg-[var(--sc-surface)] lg:block"
       >
         <Explorer />
       </aside>
 
       {drawer && (
-        <div className="fixed inset-0 z-[55] lg:hidden" role="dialog" aria-modal="true" aria-label="Explorer">
+        <div className="fixed inset-0 z-[55] lg:hidden" role="dialog" aria-modal="true" aria-label={t("Explorer", "Explorateur")}>
           <button
             type="button"
-            aria-label="Close explorer"
+            aria-label={t("Close explorer", "Fermer l'explorateur")}
             className="absolute inset-0 bg-[color-mix(in_oklab,var(--sc-canvas)_70%,transparent)]"
             onClick={() => drawerStore.set(false)}
           />

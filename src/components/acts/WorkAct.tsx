@@ -8,6 +8,7 @@ import { openPeek } from "@/lib/store";
 import { useActProgress } from "@/lib/useActProgress";
 import TechList from "@/components/ui/TechList";
 import Window from "@/components/surface/Window";
+import { useLocalized, useT } from "@/lib/i18n";
 
 const live = projects.filter((p) => p.liveUrl && p.image);
 const others = projects.filter((p) => !live.includes(p));
@@ -16,7 +17,8 @@ export default function WorkAct() {
   const act = useRef<HTMLElement>(null);
   const p = useActProgress(act, 120);
   const i = Math.min(live.length - 1, Math.floor(p * live.length));
-  const sel = live[i];
+  const t = useT();
+  const sel = useLocalized().project(live[i]);
   const host = new URL(sel.liveUrl!).host;
   const [liveFor, setLiveFor] = useState<string | null>(null);
   const showLive = liveFor === sel.title;
@@ -56,7 +58,7 @@ export default function WorkAct() {
                 ))}
               </ul>
               <p>];</p>
-              <p className="mt-3 hidden t-com lg:block">{"// more in projects/"}</p>
+              <p className="mt-3 hidden t-com lg:block">{t("// more in projects/", "// la suite dans projects/")}</p>
               <ul className="mt-1 hidden flex-wrap gap-x-3 gap-y-1 lg:flex">
                 {others.map((p) => (
                   <li key={p.title}>
@@ -82,7 +84,7 @@ export default function WorkAct() {
                 <Image
                   key={k === i ? `on-${k}` : `off-${k}`}
                   src={p.image!}
-                  alt={k === i ? `Screenshot of ${p.title}, live at ${host}` : ""}
+                  alt={k === i ? t(`Screenshot of ${p.title}, live at ${host}`, `Capture de ${p.title}, en ligne sur ${host}`) : ""}
                   aria-hidden={k !== i}
                   fill
                   loading="eager"
@@ -102,7 +104,7 @@ export default function WorkAct() {
                     loop
                     playsInline
                     onClick={() => setClipFor(null)}
-                    aria-label={`Screen recording of ${sel.title}; click to stop`}
+                    aria-label={t(`Screen recording of ${sel.title}; click to stop`, `Vidéo de ${sel.title} ; cliquez pour arrêter`)}
                     className="absolute inset-0 z-10 h-full w-full cursor-pointer object-cover"
                   />
                 ) : (
@@ -111,7 +113,7 @@ export default function WorkAct() {
                     onClick={() => setClipFor(sel.title)}
                     className="btn btn--primary absolute left-1/2 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2 shadow-lg"
                   >
-                    ▶ Watch it scroll
+                    ▶ {t("Watch it scroll", "Voir défiler")}
                   </button>
                 ))}
               {showLive && (
@@ -119,21 +121,21 @@ export default function WorkAct() {
                   {...liveFrameHover}
                   key={sel.title}
                   src={sel.liveUrl}
-                  title={`${sel.title}, live demo`}
+                  title={t(`${sel.title}, live demo`, `${sel.title}, démo en direct`)}
                   sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-forms"
                   className="absolute inset-0 z-20 h-full w-full border-0 bg-white"
                 />
               )}
               {showLive && (
                 <p className="mono pointer-events-none absolute bottom-2 right-2 z-30 rounded-[var(--sc-r-sm)] bg-[var(--surface-2)] px-2 py-1 text-[0.72rem] text-[var(--sc-ink)]">
-                  live · scroll inside
+                  {t("live · scroll inside", "en ligne · scrollez dedans")}
                 </p>
               )}
             </div>
             <div className="flex flex-col gap-4 border-t border-[var(--sc-hairline)] p-4 sm:flex-row sm:items-end sm:justify-between sm:p-5">
               <div className="min-w-0">
                 <p className="label">
-                  {sel.year} · {sel.category} · live
+                  {sel.year} · {sel.category} · {t("live", "en ligne")}
                 </p>
                 <h2 className="headline mt-1 text-[clamp(1.6rem,3vw,2.4rem)]">{sel.title}</h2>
                 <p className="mt-1 hidden text-[var(--sc-ink-soft)] sm:block">{sel.summary}</p>
@@ -145,9 +147,9 @@ export default function WorkAct() {
                   aria-pressed={showLive}
                   className="btn btn--primary"
                 >
-                  {showLive ? "■ Back to screenshot" : "▶ Try it live here"}
+                  {showLive ? `■ ${t("Back to screenshot", "Retour à la capture")}` : `▶ ${t("Try it live here", "L'essayer ici")}`}
                 </button>
-                <a href={sel.liveUrl} target="_blank" rel="noreferrer" className="btn btn--ghost" aria-label={`Open ${host} in a new tab`}>
+                <a href={sel.liveUrl} target="_blank" rel="noreferrer" className="btn btn--ghost" aria-label={t(`Open ${host} in a new tab`, `Ouvrir ${host} dans un nouvel onglet`)}>
                   ↗
                 </a>
               </div>

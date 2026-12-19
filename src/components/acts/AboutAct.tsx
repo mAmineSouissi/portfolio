@@ -7,9 +7,13 @@ import { useRef, useState } from "react";
 import { awards, profile } from "@/lib/data";
 import Token from "@/components/hunt/Token";
 import Window from "@/components/surface/Window";
+import { useT } from "@/lib/i18n";
+
+const langFr: Record<string, string> = { Arabic: "arabe", French: "français", English: "anglais" };
 
 export default function AboutAct() {
   const root = useRef<HTMLElement>(null);
+  const t = useT();
   const [wink, setWink] = useState(0); // >0 plays the animation; bumping it remounts the gif so it restarts
 
   const onMove = (e: React.PointerEvent) => {
@@ -57,30 +61,33 @@ export default function AboutAct() {
               <span className="t-key mono" aria-hidden>
                 {"> "}
               </span>
-              Full-stack developer. I ship web and mobile products end to end, from the NestJS API to the last animation.
+              {t(
+                "Full-stack developer. I ship web and mobile products end to end, from the NestJS API to the last animation.",
+                "Développeur full-stack. Je livre des produits web et mobiles de bout en bout, de l'API NestJS jusqu'à la dernière animation."
+              )}
             </p>
             <span className="gutter" aria-hidden>4</span>
             <span />
             <span className="gutter" aria-hidden>5</span>
             <p>
               <span className="t-key">- </span>
-              <span className="t-fn">based</span>: <span className="t-str">{profile.location}</span>
+              <span className="t-fn">based</span>: <span className="t-str">{t(profile.location, "Tunisie")}</span>
             </p>
             <span className="gutter" aria-hidden>6</span>
             <p>
               <span className="t-key">- </span>
-              <span className="t-fn">studying</span>: <span className="t-str">{profile.education.degree}, {profile.education.school}</span>
+              <span className="t-fn">studying</span>: <span className="t-str">{t(profile.education.degree, "Cycle d'ingénieur en génie logiciel")}, {profile.education.school}</span>
             </p>
             <span className="gutter" aria-hidden>7</span>
             <p>
               <span className="t-key">- </span>
-              <span className="t-fn">open_to</span>: <span className="t-str">full-time roles + PFE internship (2026–27)</span>
+              <span className="t-fn">open_to</span>: <span className="t-str">{t("full-time roles + PFE internship (2026–27)", "CDI + stage PFE (2026–27)")}</span>
             </p>
             <span className="gutter" aria-hidden>8</span>
             <p>
               <span className="t-key">- </span>
               <span className="t-fn">speaks</span>:{" "}
-              <span className="t-str">{profile.languages.map((l) => l.name).join(", ")}</span>
+              <span className="t-str">{profile.languages.map((l) => t(l.name, langFr[l.name] ?? l.name)).join(", ")}</span>
             </p>
           </div>
           </Window>
@@ -102,7 +109,7 @@ export default function AboutAct() {
                 <div className="flex items-center gap-4">
                   <button
                     type="button"
-                    aria-label="Say hi"
+                    aria-label={t("Say hi", "Dire bonjour")}
                     onPointerEnter={(e) => e.pointerType === "mouse" && setWink((n) => n + 1)}
                     onPointerLeave={(e) => e.pointerType === "mouse" && setWink(0)}
                     onFocus={() => setWink((n) => n + 1)}
@@ -113,7 +120,7 @@ export default function AboutAct() {
                     <Image
                       key={wink}
                       src={wink ? "/avatar-anim.gif" : profile.avatar}
-                      alt={`Illustrated portrait of ${profile.name}`}
+                      alt={t(`Illustrated portrait of ${profile.name}`, `Portrait illustré de ${profile.name}`)}
                       width={72}
                       height={72}
                       priority
@@ -124,13 +131,13 @@ export default function AboutAct() {
                   <div>
                     <p className="text-lg font-bold leading-tight">{profile.name}</p>
                     <p className="mt-1 flex items-center gap-2 text-[var(--sc-ink-soft)]">
-                      <span className="hot-dot" aria-hidden /> Open to full-time & PFE
+                      <span className="hot-dot" aria-hidden /> {t("Open to full-time & PFE", "Ouvert au CDI et au PFE")}
                     </p>
                   </div>
                 </div>
                 <div className="flex flex-wrap gap-3">
                   <a href={`mailto:${profile.email}`} className="btn btn--primary">
-                    Email me
+                    {t("Email me", "M'écrire")}
                   </a>
                   <a href={profile.resumeUrl} onClick={(e) => { e.preventDefault(); resumeOpenStore.set(true); }} className="btn btn--ghost">
                     resume.pdf
@@ -150,7 +157,7 @@ export default function AboutAct() {
           style={{ translate: "calc(var(--mx, 0) * 26px) calc(var(--my, 0) * 18px)" }}
         >
           <span className="sticker sticker--lime lg:absolute lg:left-0 lg:top-0 lg:-rotate-6">
-            3rd place · {awards[0]?.context.split("·")[0].trim()} {awards[0]?.year.split(" ").at(-1)}
+            {t("3rd place", "3e place")} · {awards[0]?.context.split("·")[0].trim()} {awards[0]?.year.split(" ").at(-1)}
           </span>
           <span className="sticker sticker--pink lg:absolute lg:left-[13rem] lg:top-[2.4rem] lg:rotate-3">web + mobile</span>
           <span className="sticker sticker--cyan lg:absolute lg:left-[22rem] lg:-top-1 lg:-rotate-2">NestJS · React Native</span>

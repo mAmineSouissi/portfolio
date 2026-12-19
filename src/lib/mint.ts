@@ -152,9 +152,9 @@ export async function drawCard(canvas: HTMLCanvasElement, m: Mint, scale = 2) {
     ctx.stroke();
   }
 
-  // the chain: five blocks, one per token
+  // the chain: four blocks, one per token
   const flip = lx > CARD_W / 2;
-  const pts = Array.from({ length: 5 }, (_, i) => ({
+  const pts = Array.from({ length: 4 }, (_, i) => ({
     x: 140 + i * 82 + (rand() - 0.5) * 24,
     y: 430 - i * 64 + (rand() - 0.5) * 22,
     s: 28 + rand() * 12,

@@ -1,11 +1,12 @@
 "use client";
 
+import { tr, useT } from "@/lib/i18n";
 import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import { profile } from "@/lib/data";
 import { toast } from "@/lib/store";
 import { drawCard, mintFromHunt, type Mint } from "@/lib/mint";
-import { resetHunt, type HuntState } from "@/lib/tokens";
+import { TOKENS, resetHunt, type HuntState } from "@/lib/tokens";
 import { prefersReducedMotion } from "@/lib/gsap";
 
 const MintCard3D = dynamic(() => import("./MintCard3D"), { ssr: false });
@@ -25,7 +26,7 @@ function downloadVCard() {
     "END:VCARD",
   ].join("\r\n");
   save(new Blob([vcf], { type: "text/vcard" }), "amine-souissi.vcf");
-  toast("Contact card saved.");
+  toast(tr("Contact card saved.", "Fiche contact enregistrée."));
 }
 
 function save(blob: Blob, filename: string) {
@@ -37,6 +38,7 @@ function save(blob: Blob, filename: string) {
 
 export default function MintReveal({ hunt }: { hunt: HuntState }) {
   const [mint, setMint] = useState<Mint | null>(null);
+  const t = useT();
   const [canvas, setCanvas] = useState<HTMLCanvasElement | null>(null);
   const [phase, setPhase] = useState<"hashing" | "done">("hashing");
   const [nonce, setNonce] = useState(0);
@@ -83,12 +85,15 @@ export default function MintReveal({ hunt }: { hunt: HuntState }) {
 
   const downloadPng = () => {
     canvas?.toBlob((b) => b && save(b, `mas-collective-${mint?.card}.png`), "image/png");
-    toast("Card saved as PNG.");
+    toast(t("Card saved as PNG.", "Carte enregistrée en PNG."));
   };
 
   const share = async () => {
     if (!canvas || !mint) return;
-    const text = `I found all 5 hidden tokens on ${profile.name}'s portfolio and minted card #${mint.card} (${mint.rarity}).`;
+    const text = t(
+      `I found all ${TOKENS.length} hidden tokens on ${profile.name}'s portfolio and minted card #${mint.card} (${mint.rarity}).`,
+      `J'ai trouvé les ${TOKENS.length} jetons cachés du portfolio de ${profile.name} et frappé la carte n°${mint.card} (${mint.rarity}).`
+    );
     const url = window.location.origin;
     const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, "image/png"));
     const file = blob && new File([blob], `mas-collective-${mint.card}.png`, { type: "image/png" });
@@ -106,17 +111,17 @@ export default function MintReveal({ hunt }: { hunt: HuntState }) {
       "_blank",
       "noopener,noreferrer"
     );
-    toast("Share text copied. Paste it into your LinkedIn post.");
+    toast(t("Share text copied. Paste it into your LinkedIn post.", "Texte copié. Collez-le dans votre post LinkedIn."));
   };
 
   if (!mint || !canvas || phase === "hashing") {
     return (
       <div className="grid min-h-[28rem] place-items-center p-8" role="status">
         <div className="text-center">
-          <p className="label text-[var(--sc-accent)]">Minting card</p>
+          <p className="label text-[var(--sc-accent)]">{t("Minting card", "Frappe de la carte")}</p>
           <p className="headline mt-3 text-2xl tabular-nums">nonce {nonce.toLocaleString("en-US")}</p>
           <p className="label mt-3 break-all !normal-case">
-            sha256 · {mint ? `0x${mint.hash.slice(0, (nonce % 48) + 16)}` : "preparing…"}
+            sha256 · {mint ? `0x${mint.hash.slice(0, (nonce % 48) + 16)}` : t("preparing…", "préparation…")}
           </p>
         </div>
       </div>
@@ -130,19 +135,21 @@ export default function MintReveal({ hunt }: { hunt: HuntState }) {
           <MintCard3D source={canvas} edge={mint.palette.metal[1]} />
         ) : (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={img} alt={`Collectible card number ${mint.card}`} className="h-full w-full rounded-[14px]" />
+          <img src={img} alt={t(`Collectible card number ${mint.card}`, `Carte à collectionner n°${mint.card}`)} className="h-full w-full rounded-[14px]" />
         )}
-        {use3D && <p className="label absolute -bottom-7 inset-x-0 text-center">Hover or tilt your phone</p>}
+        {use3D && <p className="label absolute -bottom-7 inset-x-0 text-center">{t("Hover or tilt your phone", "Survolez ou inclinez votre téléphone")}</p>}
       </div>
 
       <div>
         <p className="label text-[var(--sc-accent)]">
           No. {String(mint.card).padStart(4, "0")} · {mint.rarity}
         </p>
-        <p className="headline mt-3 text-[clamp(1.6rem,3vw,2.4rem)]">Your card is minted.</p>
+        <p className="headline mt-3 text-[clamp(1.6rem,3vw,2.4rem)]">{t("Your card is minted.", "Votre carte est frappée.")}</p>
         <p className="text-lg text-[var(--sc-ink-soft)] mt-4">
-          Generated from the exact moments you found each token, so no one else has this one. That&apos;s
-          the attention to detail I bring to products.
+          {t(
+            "Generated from the exact moments you found each token, so no one else has this one. That's the attention to detail I bring to products.",
+            "Générée à partir des moments exacts où vous avez trouvé chaque jeton : personne d'autre n'a la même. C'est le souci du détail que j'apporte aux produits."
+          )}
         </p>
 
         <dl className="mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-[14px] border bg-[var(--sc-hairline)]">
@@ -156,16 +163,16 @@ export default function MintReveal({ hunt }: { hunt: HuntState }) {
 
         <div className="mt-8 flex flex-wrap gap-3">
           <button type="button" className="btn btn--primary" onClick={downloadPng} data-cursor="hover">
-            Download card <span aria-hidden>↓</span>
+            {t("Download card", "Télécharger la carte")} <span aria-hidden>↓</span>
           </button>
           <button type="button" className="btn btn--ghost" onClick={share} data-cursor="hover">
-            Share
+            {t("Share", "Partager")}
           </button>
           <button type="button" className="btn btn--ghost" onClick={downloadVCard} data-cursor="hover">
-            Save contact
+            {t("Save contact", "Enregistrer le contact")}
           </button>
           <button type="button" className="btn btn--ghost" onClick={resetHunt} data-cursor="hover">
-            Reset hunt
+            {t("Reset hunt", "Recommencer la chasse")}
           </button>
         </div>
       </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/lib/i18n";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 let topZ = 100;
@@ -30,6 +31,7 @@ export default function FloatingWindow({
   const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
   const [z, setZ] = useState(() => nextZ());
   const [min, setMin] = useState(false);
+  const t = useT();
   const [max, setMax] = useState(false);
   const [dragging, setDragging] = useState(false);
 
@@ -123,12 +125,12 @@ export default function FloatingWindow({
         style={{ cursor: max ? "default" : dragging ? "grabbing" : "grab" }}
       >
         <span className="lights">
-          <button type="button" className="light light--red" aria-label="Close window" onClick={onClose} />
-          <button type="button" className="light light--yellow" aria-label={min ? "Restore window" : "Minimize window"} onClick={() => setMin((v) => !v)} />
+          <button type="button" className="light light--red" aria-label={t("Close window", "Fermer la fenêtre")} onClick={onClose} />
+          <button type="button" className="light light--yellow" aria-label={min ? t("Restore window", "Restaurer la fenêtre") : t("Minimize window", "Réduire la fenêtre")} onClick={() => setMin((v) => !v)} />
           <button
             type="button"
             className="light light--green"
-            aria-label={max ? "Exit full screen" : "Maximize window"}
+            aria-label={max ? t("Exit full screen", "Quitter le plein écran") : t("Maximize window", "Agrandir la fenêtre")}
             onClick={() => {
               setMin(false);
               setMax((v) => !v);
@@ -136,7 +138,7 @@ export default function FloatingWindow({
           />
         </span>
         <span className="min-w-0 truncate">{title}</span>
-        <button type="button" onClick={onClose} className="ml-auto grid h-8 w-8 place-items-center hover:text-[var(--sc-ink)]" aria-label="Close">
+        <button type="button" onClick={onClose} className="ml-auto grid h-8 w-8 place-items-center hover:text-[var(--sc-ink)]" aria-label={t("Close", "Fermer")}>
           ✕
         </button>
       </div>

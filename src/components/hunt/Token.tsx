@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/lib/i18n";
 import { useRef } from "react";
 import { gsap, prefersReducedMotion } from "@/lib/gsap";
 import { useStore } from "@/lib/store";
@@ -37,6 +38,7 @@ export default function Token({
   tabIndex?: number;
 }) {
   const { found, ready } = useStore(huntStore);
+  const t = useT();
   const ref = useRef<HTMLButtonElement>(null);
   const n = TOKENS.findIndex((t) => t.id === id) + 1;
 
@@ -63,7 +65,7 @@ export default function Token({
       onClick={onClick}
       tabIndex={tabIndex}
       data-cursor="hover"
-      aria-label={`Collect hidden token ${n} of ${TOKENS.length}`}
+      aria-label={t(`Collect hidden token ${n} of ${TOKENS.length}`, `Ramasser le jeton caché ${n} sur ${TOKENS.length}`)}
       className={`token-coin inline-grid place-items-center rounded-full p-2 [perspective:400px] ${className}`}
     >
       <Coin size={size} />

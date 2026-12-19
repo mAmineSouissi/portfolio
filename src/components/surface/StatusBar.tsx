@@ -4,11 +4,11 @@ import { files, profile } from "@/lib/data";
 import { useStore, walletOpenStore } from "@/lib/store";
 import { TOKENS, huntStore } from "@/lib/tokens";
 import { activeFileStore } from "./Engine";
+import { useT } from "@/lib/i18n";
 
 const lang: Record<string, string> = {
   about: "Markdown",
   work: "TypeScript React",
-  architecture: "TypeScript",
   career: "Log",
   stack: "JSON",
   contact: "Shell",
@@ -18,6 +18,7 @@ export default function StatusBar() {
   const active = useStore(activeFileStore);
   const { found } = useStore(huntStore);
   const file = files.find((f) => f.id === active);
+  const t = useT();
 
   return (
     <footer
@@ -33,7 +34,7 @@ export default function StatusBar() {
         main
       </span>
       <span className="flex items-center gap-2 text-[var(--sc-ink)]">
-        <span className="hot-dot" aria-hidden /> open to work
+        <span className="hot-dot" aria-hidden /> {t("open to work", "disponible")}
       </span>
       <span className="hidden sm:inline">{file?.name}</span>
       <span className="hidden md:inline">{lang[active]}</span>
@@ -42,12 +43,12 @@ export default function StatusBar() {
           type="button"
           onClick={() => walletOpenStore.set(true)}
           className="hidden items-center gap-1.5 text-[var(--sc-ink)] hover:text-[var(--sc-accent)] sm:flex"
-          aria-label={`Wallet: ${found.length} of ${TOKENS.length} tokens found`}
+          aria-label={t(`Wallet: ${found.length} of ${TOKENS.length} tokens found`, `Wallet : ${found.length} jetons trouvés sur ${TOKENS.length}`)}
         >
           ◎ {found.length}/{TOKENS.length}
         </button>
         <a href={`mailto:${profile.email}`} className="font-semibold text-[var(--sc-accent)] hover:underline">
-          Email me
+          {t("Email me", "M'écrire")}
         </a>
       </span>
     </footer>

@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/lib/i18n";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { liveFrameHover, unlockPageScroll } from "@/lib/scrollLock";
@@ -19,6 +20,7 @@ export default function LiveFrame({
   image?: string;
   className?: string;
 }) {
+  const t = useT();
   const [loaded, setLoaded] = useState(false);
   const [nonce, setNonce] = useState(0);
   const host = new URL(url).host;
@@ -33,7 +35,7 @@ export default function LiveFrame({
             setLoaded(false);
             setNonce((n) => n + 1);
           }}
-          aria-label={`Reload ${title}`}
+          aria-label={t(`Reload ${title}`, `Recharger ${title}`)}
           className="grid h-7 w-7 place-items-center rounded-[var(--sc-r-sm)] text-[var(--sc-ink-soft)] hover:text-[var(--sc-ink)]"
         >
           ↻
@@ -41,12 +43,12 @@ export default function LiveFrame({
         <span className="flex min-w-0 flex-1 items-center gap-2 truncate rounded-[var(--sc-r-sm)] bg-[var(--sc-surface)] px-3 py-1 text-[var(--sc-ink)]">
           <span className="hot-dot shrink-0" aria-hidden /> {host}
         </span>
-        <span className="hidden text-[var(--sc-ink-soft)] sm:inline">{loaded ? "live · scroll inside" : "loading…"}</span>
+        <span className="hidden text-[var(--sc-ink-soft)] sm:inline">{loaded ? t("live · scroll inside", "en ligne · scrollez dedans") : t("loading…", "chargement…")}</span>
         <a
           href={url}
           target="_blank"
           rel="noreferrer"
-          aria-label={`Open ${title} in a new tab`}
+          aria-label={t(`Open ${title} in a new tab`, `Ouvrir ${title} dans un nouvel onglet`)}
           className="grid h-7 w-7 place-items-center rounded-[var(--sc-r-sm)] text-[var(--sc-ink-soft)] hover:text-[var(--sc-ink)]"
         >
           ↗
@@ -58,13 +60,13 @@ export default function LiveFrame({
         )}
         {!loaded && (
           <p className="mono absolute inset-x-0 bottom-4 text-center text-[0.8rem] text-[var(--sc-ink)]" aria-live="polite">
-            connecting to {host}…
+            {t("connecting to", "connexion à")} {host}…
           </p>
         )}
         <iframe
           key={nonce}
           src={url}
-          title={`${title}, live demo`}
+          title={t(`${title}, live demo`, `${title}, démo en direct`)}
           loading="lazy"
           onLoad={() => setLoaded(true)}
           sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-forms"
