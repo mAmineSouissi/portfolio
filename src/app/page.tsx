@@ -9,8 +9,6 @@ import Hotkeys from "@/components/surface/Hotkeys";
 import Palette from "@/components/surface/Palette";
 import AboutAct from "@/components/acts/AboutAct";
 import WorkAct from "@/components/acts/WorkAct";
-import QuietAct from "@/components/acts/QuietAct";
-import ArchitectureAct from "@/components/acts/ArchitectureAct";
 import CareerAct from "@/components/acts/CareerAct";
 import StackAct from "@/components/acts/StackAct";
 import ContactAct from "@/components/acts/ContactAct";
@@ -23,8 +21,6 @@ export default function Home() {
       <main className="surface-main">
         <AboutAct />
         <WorkAct />
-        <QuietAct />
-        <ArchitectureAct />
         <CareerAct />
         <StackAct />
         <ContactAct />

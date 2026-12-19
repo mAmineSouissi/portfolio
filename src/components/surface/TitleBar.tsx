@@ -4,11 +4,14 @@ import { files } from "@/lib/data";
 import { drawerStore, useStore } from "@/lib/store";
 import { scrollToId } from "@/lib/scroll";
 import ThemeToggle from "@/components/ui/ThemeToggle";
+import LangToggle from "@/components/ui/LangToggle";
+import { useT } from "@/lib/i18n";
 import { activeFileStore } from "./Engine";
 import { PaletteButton, paletteStore } from "./Palette";
 
 export default function TitleBar() {
   const active = useStore(activeFileStore);
+  const t = useT();
 
   return (
     <header
@@ -19,7 +22,7 @@ export default function TitleBar() {
         <button
           type="button"
           className="grid h-9 w-9 place-items-center rounded-[var(--sc-r-sm)] border border-[var(--sc-hairline-strong)] lg:hidden"
-          aria-label="Open explorer"
+          aria-label={t("Open explorer", "Ouvrir l'explorateur")}
           onClick={() => drawerStore.set(true)}
         >
           <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden>
@@ -36,7 +39,7 @@ export default function TitleBar() {
         </a>
       </div>
 
-      <nav aria-label="Files" className="flex min-w-0 flex-1 items-stretch overflow-x-auto [scrollbar-width:none]">
+      <nav aria-label={t("Files", "Fichiers")} className="flex min-w-0 flex-1 items-stretch overflow-x-auto [scrollbar-width:none]">
         {files.map((f) => {
           const on = f.id === active;
           return (
@@ -64,7 +67,7 @@ export default function TitleBar() {
         <button
           type="button"
           onClick={() => paletteStore.set(true)}
-          aria-label="Open command palette"
+          aria-label={t("Open command palette", "Ouvrir la palette de commandes")}
           className="grid h-8 w-8 place-items-center rounded-full border border-[var(--sc-hairline-strong)] md:hidden"
         >
           <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden>
@@ -72,6 +75,7 @@ export default function TitleBar() {
             <path d="M11 11l3.5 3.5" stroke="currentColor" strokeWidth="1.6" />
           </svg>
         </button>
+        <LangToggle />
         <ThemeToggle />
       </div>
     </header>

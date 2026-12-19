@@ -1,13 +1,13 @@
 "use client";
 
 import { createStore, toast } from "./store";
+import { tr } from "./i18n";
 
 export const TOKENS = [
-  { id: "who", hint: "Look behind the preview window.", where: "about.md" },
-  { id: "work", hint: "There's gold in the bot. Try the projects/ folder.", where: "projects/" },
-  { id: "arch", hint: "Wait for the request to land.", where: "architecture.ts" },
-  { id: "path", hint: "Every chain has a genesis.", where: "career.log" },
-  { id: "stack", hint: "Check the toolbox.", where: "stack.json" },
+  { id: "who", hint: "Look behind the preview window.", hintFr: "Regardez derrière la fenêtre d'aperçu.", where: "about.md" },
+  { id: "work", hint: "There's gold in the bot. Try the projects/ folder.", hintFr: "Il y a de l'or dans le bot. Fouillez le dossier projects/.", where: "projects/" },
+  { id: "path", hint: "Every chain has a genesis.", hintFr: "Toute chaîne a une genèse.", where: "career.log" },
+  { id: "stack", hint: "Check the toolbox.", hintFr: "Regardez dans la boîte à outils.", where: "stack.json" },
 ] as const;
 
 export type TokenId = (typeof TOKENS)[number]["id"];
@@ -78,8 +78,8 @@ export function collectToken(id: TokenId) {
   });
   toast(
     complete
-      ? "Chain complete. Open your wallet to mint the card."
-      : `Block ${found.length} of ${TOKENS.length} mined. Added to the chain.`
+      ? tr("Chain complete. Open your wallet to mint the card.", "Chaîne complète. Ouvrez votre wallet pour frapper la carte.")
+      : tr(`Block ${found.length} of ${TOKENS.length} mined. Added to the chain.`, `Bloc ${found.length} sur ${TOKENS.length} miné. Ajouté à la chaîne.`)
   );
 }
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/lib/i18n";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 
@@ -32,6 +33,7 @@ export default function Window({
   const [pos, setPos] = useState({ x: 0, y: 0 });
   const [z, setZ] = useState<number | undefined>(undefined);
   const [min, setMin] = useState(false);
+  const t = useT();
   const [max, setMax] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [mounted, setMounted] = useState(false);
@@ -99,17 +101,17 @@ export default function Window({
         onDoubleClick={(e) => !(e.target as HTMLElement).closest("button,a") && reset()}
         onKeyDown={onKeyDown}
         tabIndex={0}
-        aria-label="Window title bar. Drag or use arrow keys to move, Home to reset."
+        aria-label={t("Window title bar. Drag or use arrow keys to move, Home to reset.", "Barre de titre. Faites glisser ou utilisez les flèches pour déplacer, Début pour réinitialiser.")}
         style={{ cursor: max ? "default" : dragging ? "grabbing" : "grab" }}
       >
         <span className="lights">
-          <button type="button" className="light light--red" aria-label="Reset window" onClick={reset} />
-          <button type="button" className="light light--yellow" aria-label={min ? "Restore window" : "Minimize window"} onClick={() => setMin((v) => !v)} />
+          <button type="button" className="light light--red" aria-label={t("Reset window", "Réinitialiser la fenêtre")} onClick={reset} />
+          <button type="button" className="light light--yellow" aria-label={min ? t("Restore window", "Restaurer la fenêtre") : t("Minimize window", "Réduire la fenêtre")} onClick={() => setMin((v) => !v)} />
           {maximizable && (
             <button
               type="button"
               className="light light--green"
-              aria-label={max ? "Exit full screen" : "Maximize window"}
+              aria-label={max ? t("Exit full screen", "Quitter le plein écran") : t("Maximize window", "Agrandir la fenêtre")}
               onClick={() => {
                 setMin(false);
                 setMax((v) => !v);

@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/lib/i18n";
 import { useEffect, useRef, useState } from "react";
 import { files, projects } from "@/lib/data";
 import { mergedStore, useStore } from "@/lib/store";
@@ -38,6 +39,7 @@ function measure(): Node[] {
 export default function CommitGraph() {
   const wrap = useRef<HTMLDivElement>(null);
   const [w, setW] = useState(0);
+  const t = useT();
   const [nodes, setNodes] = useState<Node[]>([]);
   const [head, setHead] = useState(0);
   const [reached, setReached] = useState(0);
@@ -87,13 +89,13 @@ export default function CommitGraph() {
   const LANE = 12;
   const branch = nodes.filter((n) => n.lane === 1);
   const workNode = nodes.find((n) => n.id === "work");
-  const archNode = nodes.find((n) => n.id === "architecture");
+  const mergeNode = nodes.find((n) => n.id === "career");
   const last = nodes.filter((n) => n.lane === 0).at(-1);
   const stamped = (n: Node) => n.frac <= reached + 0.002;
 
   const branchPath =
-    workNode && archNode && branch.length
-      ? `M ${X(workNode.frac)} ${MAIN} C ${X(workNode.frac) + 14} ${MAIN}, ${X(branch[0].frac) - 14} ${LANE}, ${X(branch[0].frac)} ${LANE} L ${X(branch.at(-1)!.frac)} ${LANE} C ${X(branch.at(-1)!.frac) + 14} ${LANE}, ${X(archNode.frac) - 14} ${MAIN}, ${X(archNode.frac)} ${MAIN}`
+    workNode && mergeNode && branch.length
+      ? `M ${X(workNode.frac)} ${MAIN} C ${X(workNode.frac) + 14} ${MAIN}, ${X(branch[0].frac) - 14} ${LANE}, ${X(branch[0].frac)} ${LANE} L ${X(branch.at(-1)!.frac)} ${LANE} C ${X(branch.at(-1)!.frac) + 14} ${LANE}, ${X(mergeNode.frac) - 14} ${MAIN}, ${X(mergeNode.frac)} ${MAIN}`
       : "";
   const mergeX = last ? Math.min(w - 8, X(last.frac) + 40) : 0;
 
@@ -103,7 +105,7 @@ export default function CommitGraph() {
       className="fixed bottom-[var(--chrome-bottom)] right-0 z-40 h-[var(--graph-h)] border-t border-[var(--sc-hairline)] bg-[color-mix(in_oklab,var(--sc-canvas)_86%,transparent)] backdrop-blur-sm"
       style={{ left: "var(--side-w)" }}
       role="navigation"
-      aria-label="Commit history of this visit"
+      aria-label={t("Commit history of this visit", "Historique des commits de cette visite")}
     >
       {w > 0 && (
         <svg width={w} height={44} className="absolute inset-0" aria-hidden>

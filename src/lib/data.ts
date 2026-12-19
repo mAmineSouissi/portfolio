@@ -323,7 +323,6 @@ export const certifications: { title: string; issuer: string; date: string; url?
 export const files = [
   { id: "about", name: "about.md", commit: "init: Mohamed Amine Souissi, full-stack dev" },
   { id: "work", name: "work.tsx", commit: "feat(work): six products live in production" },
-  { id: "architecture", name: "architecture.ts", commit: "feat(arch): trace one request end to end" },
   { id: "career", name: "career.log", commit: "docs(career): five teams since 2023" },
   { id: "stack", name: "stack.json", commit: "chore(stack): tools, counted from real projects" },
   { id: "contact", name: "contact.sh", commit: "ci: ready for review" },
