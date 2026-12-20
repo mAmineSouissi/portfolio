@@ -49,6 +49,8 @@ export function toggleTech(tech: string) {
 /* ── Surface UI ─────────────────────────── */
 export const walletOpenStore = createStore(false);
 export const drawerStore = createStore(false);
+/** Desktop explorer panel. Starts closed; Sidebar persists the choice. */
+export const sideOpenStore = createStore(false);
 /** Open project windows, last = front-most. */
 export const peekStore = createStore<string[]>([]);
 export const openPeek = (title: string) => peekStore.set((a) => [...a.filter((t) => t !== title), title]);

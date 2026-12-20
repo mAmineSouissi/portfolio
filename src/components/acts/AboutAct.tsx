@@ -3,10 +3,11 @@
 import { resumeOpenStore } from "@/lib/store";
 
 import Image from "next/image";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { awards, profile } from "@/lib/data";
 import Token from "@/components/hunt/Token";
 import Window from "@/components/surface/Window";
+import WatchingAvatar from "@/components/ui/WatchingAvatar";
 import { useT } from "@/lib/i18n";
 
 const langFr: Record<string, string> = { Arabic: "arabe", French: "français", English: "anglais" };
@@ -14,7 +15,13 @@ const langFr: Record<string, string> = { Arabic: "arabe", French: "français", E
 export default function AboutAct() {
   const root = useRef<HTMLElement>(null);
   const t = useT();
-  const [wink, setWink] = useState(0); // >0 plays the animation; bumping it remounts the gif so it restarts
+  const [wink, setWink] = useState(0); // >0 plays the wave gif, then it hands back to the watching eyes
+
+  useEffect(() => {
+    if (!wink) return;
+    const id = setTimeout(() => setWink(0), 1400); // one wave (the gif is 1.32s), then back to the eyes
+    return () => clearTimeout(id);
+  }, [wink]);
 
   const onMove = (e: React.PointerEvent) => {
     if (e.pointerType !== "mouse" || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -81,7 +88,7 @@ export default function AboutAct() {
             <span className="gutter" aria-hidden>7</span>
             <p>
               <span className="t-key">- </span>
-              <span className="t-fn">open_to</span>: <span className="t-str">{t("full-time roles + PFE internship (2026–27)", "CDI + stage PFE (2026–27)")}</span>
+              <span className="t-fn">open_to</span>: <span className="t-str">{t("full-time roles", "CDI")}</span>
             </p>
             <span className="gutter" aria-hidden>8</span>
             <p>
@@ -107,31 +114,31 @@ export default function AboutAct() {
               <Window title="preview: about.md" className="pointer-events-auto">
               <div className="flex flex-col gap-5 p-5 sm:p-6">
                 <div className="flex items-center gap-4">
+                  {/* the eyes follow the cursor; a click plays the wave */}
                   <button
                     type="button"
                     aria-label={t("Say hi", "Dire bonjour")}
-                    onPointerEnter={(e) => e.pointerType === "mouse" && setWink((n) => n + 1)}
-                    onPointerLeave={(e) => e.pointerType === "mouse" && setWink(0)}
-                    onFocus={() => setWink((n) => n + 1)}
-                    onBlur={() => setWink(0)}
                     onClick={() => setWink((n) => n + 1)}
-                    className="shrink-0 rounded-full transition-transform hover:scale-105 active:scale-95"
+                    className="shrink-0 rounded-full border border-[var(--sc-hairline-strong)] bg-[#e8e0d2] transition-transform hover:scale-105 active:scale-95"
                   >
-                    <Image
-                      key={wink}
-                      src={wink ? "/avatar-anim.gif" : profile.avatar}
-                      alt={t(`Illustrated portrait of ${profile.name}`, `Portrait illustré de ${profile.name}`)}
-                      width={72}
-                      height={72}
-                      priority
-                      unoptimized={wink > 0}
-                      className="h-[72px] w-[72px] rounded-full border border-[var(--sc-hairline-strong)] bg-[#e8e0d2] object-cover"
-                    />
+                    {wink ? (
+                      <Image
+                        key={wink}
+                        src="/avatar-anim.gif"
+                        alt={t(`Illustrated portrait of ${profile.name}, waving`, `Portrait illustré de ${profile.name}, qui salue`)}
+                        width={72}
+                        height={72}
+                        unoptimized
+                        className="h-[72px] w-[72px] rounded-full object-cover"
+                      />
+                    ) : (
+                      <WatchingAvatar size={72} alt={t(`Illustrated portrait of ${profile.name}`, `Portrait illustré de ${profile.name}`)} />
+                    )}
                   </button>
                   <div>
                     <p className="text-lg font-bold leading-tight">{profile.name}</p>
                     <p className="mt-1 flex items-center gap-2 text-[var(--sc-ink-soft)]">
-                      <span className="hot-dot" aria-hidden /> {t("Open to full-time & PFE", "Ouvert au CDI et au PFE")}
+                      <span className="hot-dot" aria-hidden /> {t("Open to full-time roles", "Ouvert au CDI")}
                     </p>
                   </div>
                 </div>

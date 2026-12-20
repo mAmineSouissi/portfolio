@@ -1,7 +1,7 @@
 "use client";
 
 import { files } from "@/lib/data";
-import { drawerStore, useStore } from "@/lib/store";
+import { drawerStore, sideOpenStore, useStore } from "@/lib/store";
 import { scrollToId } from "@/lib/scroll";
 import ThemeToggle from "@/components/ui/ThemeToggle";
 import LangToggle from "@/components/ui/LangToggle";
@@ -11,6 +11,7 @@ import { PaletteButton, paletteStore } from "./Palette";
 
 export default function TitleBar() {
   const active = useStore(activeFileStore);
+  const side = useStore(sideOpenStore);
   const t = useT();
 
   return (
@@ -18,12 +19,14 @@ export default function TitleBar() {
       className="fixed inset-x-0 top-0 z-50 flex h-[var(--chrome-top)] items-stretch border-b border-[var(--sc-hairline)] bg-[var(--surface-2)]"
       style={{ boxShadow: "var(--sc-e1)" }}
     >
-      <div className="flex shrink-0 items-center gap-3 px-3 lg:w-[var(--side-w)] lg:border-r lg:border-[var(--sc-hairline)] lg:px-4">
+      <div className="flex shrink-0 items-center gap-3 px-3 lg:min-w-[var(--side-w)] lg:border-r lg:border-[var(--sc-hairline)] lg:px-4">
         <button
           type="button"
-          className="grid h-9 w-9 place-items-center rounded-[var(--sc-r-sm)] border border-[var(--sc-hairline-strong)] lg:hidden"
-          aria-label={t("Open explorer", "Ouvrir l'explorateur")}
-          onClick={() => drawerStore.set(true)}
+          className={`grid h-9 w-9 place-items-center rounded-[var(--sc-r-sm)] border border-[var(--sc-hairline-strong)] lg:h-8 lg:w-8 ${side ? "lg:border-[var(--sc-accent)] lg:text-[var(--sc-accent)]" : ""}`}
+          aria-label={t("Toggle explorer", "Afficher ou masquer l'explorateur")}
+          aria-controls="explorer"
+          aria-expanded={side}
+          onClick={() => (matchMedia("(min-width: 1024px)").matches ? sideOpenStore.set((v) => !v) : drawerStore.set(true))}
         >
           <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden>
             <path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" strokeWidth="1.6" />

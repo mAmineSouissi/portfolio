@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { files, profile, projects } from "@/lib/data";
-import { drawerStore, openPeek, useStore, walletOpenStore, resumeOpenStore } from "@/lib/store";
+import { drawerStore, openPeek, sideOpenStore, useStore, walletOpenStore, resumeOpenStore } from "@/lib/store";
 import { scrollToId } from "@/lib/scroll";
 import { TOKENS, huntStore, markHintsUsed } from "@/lib/tokens";
 import { activeFileStore } from "./Engine";
@@ -173,7 +173,19 @@ function Explorer({ onNavigate }: { onNavigate?: () => void }) {
 
 export default function Sidebar() {
   const drawer = useStore(drawerStore);
+  const side = useStore(sideOpenStore);
   const t = useT();
+
+  useEffect(() => {
+    if (localStorage.getItem("side") === "open") sideOpenStore.set(true);
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.dataset.side = side ? "open" : "closed";
+    localStorage.setItem("side", side ? "open" : "closed");
+    // the content column changed width: let the scroll engine re-measure its pinned sections
+    window.dispatchEvent(new Event("resize"));
+  }, [side]);
 
   useEffect(() => {
     if (!drawer) return;
@@ -185,7 +197,9 @@ export default function Sidebar() {
   return (
     <>
       <aside
+        id="explorer"
         aria-label={t("Explorer", "Explorateur")}
+        hidden={!side}
         className="fixed bottom-[var(--chrome-bottom)] left-0 top-[var(--chrome-top)] z-40 hidden w-[var(--side-w)] border-r border-[var(--sc-hairline)] bg-[var(--sc-surface)] lg:block"
       >
         <Explorer />

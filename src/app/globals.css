@@ -55,7 +55,7 @@
 }
 
 @media (min-width: 1024px) {
-  :root {
+  :root[data-side="open"] {
     --side-w: 248px;
   }
 }
@@ -230,6 +230,24 @@
     .tech-pill:hover {
       border-color: var(--sc-accent);
     }
+  }
+
+  /* contact brief inputs */
+  .field {
+    width: 100%;
+    border-radius: var(--sc-r-sm);
+    border: 1px solid var(--sc-hairline-strong);
+    background: var(--sc-canvas);
+    padding: 0.6rem 0.75rem;
+    color: var(--sc-ink);
+    transition: border-color var(--sc-d-fast);
+  }
+  .field::placeholder {
+    color: var(--syn-com);
+  }
+  .field:focus {
+    outline: none;
+    border-color: var(--sc-accent);
   }
 
   /* Gen-Z stickers: real labels, offset + blur shadow, slight rotation */
@@ -452,4 +470,43 @@ html {
 }
 html.lock-scroll {
   overflow: hidden;
+}
+
+/* WatchingAvatar: an occasional blink */
+.avatar-blink {
+  animation: avatar-blink 5.5s infinite;
+}
+@keyframes avatar-blink {
+  0%, 94%, 100% { transform: scaleY(1); }
+  96.5% { transform: scaleY(0.1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .avatar-blink { animation: none; }
+}
+
+/* work.tsx monitors: a bronze-edged bezel, glass highlight and edge vignette read as a curved screen */
+.monitor {
+  border-radius: 26px / 20px;
+  padding: 10px;
+  background: linear-gradient(180deg, color-mix(in oklab, var(--sc-accent) 22%, var(--surface-2)), var(--surface-2) 40%);
+  border: 1px solid color-mix(in oklab, var(--sc-accent) 35%, var(--sc-hairline-strong));
+  box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.6), var(--sc-edge);
+  transform-origin: 50% 60%;
+}
+.monitor__screen {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 18px / 14px;
+  background: var(--sc-canvas);
+}
+.monitor__screen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  border-radius: inherit;
+  background: radial-gradient(120% 90% at 50% 0%, rgb(255 255 255 / 0.08), transparent 45%);
+  box-shadow: inset 0 0 70px rgb(0 0 0 / 0.45), inset 0 0 0 1px rgb(0 0 0 / 0.35);
 }
