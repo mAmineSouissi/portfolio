@@ -42,7 +42,6 @@ export type Project = {
   status: ProjectStatus;
   liveUrl?: string;
   image?: string;
-  video?: string; // muted screen recording scrolling through the live site
   githubUrl?: string;
   featured: boolean;
 };
@@ -59,7 +58,6 @@ export const projects: Project[] = [
     status: "live",
     liveUrl: "https://www.ktrait-konstruction.com/",
     image: "/projects/ktrait.jpg",
-    video: "/projects/ktrait.mp4",
     featured: true,
   },
   {
@@ -73,7 +71,6 @@ export const projects: Project[] = [
     status: "live",
     liveUrl: "https://moveuptn.vercel.app/",
     image: "/projects/moveup.jpg",
-    video: "/projects/moveup.mp4",
     featured: true,
   },
   {
@@ -109,7 +106,6 @@ export const projects: Project[] = [
     status: "live",
     liveUrl: "https://pinklemon-webapp.vercel.app/",
     image: "/projects/pinklemon.jpg",
-    video: "/projects/pinklemon.mp4",
     featured: false,
   },
   {
@@ -123,7 +119,6 @@ export const projects: Project[] = [
     status: "live",
     liveUrl: "https://zomra-ten.vercel.app/",
     image: "/projects/zomra.jpg",
-    video: "/projects/zomra.mp4",
     featured: false,
   },
   {
@@ -137,7 +132,6 @@ export const projects: Project[] = [
     status: "live",
     liveUrl: "https://icons-ugc.vercel.app/",
     image: "/projects/idols.jpg",
-    video: "/projects/idols.mp4",
     featured: false,
   },
   {
@@ -151,7 +145,6 @@ export const projects: Project[] = [
     status: "live",
     liveUrl: "https://kibov2.vercel.app/",
     image: "/projects/kibo.jpg",
-    video: "/projects/kibo.mp4",
     featured: false,
   },
   {

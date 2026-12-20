@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { profile } from "@/lib/data";
 
-export const alt = `${profile.name}, ${profile.role}. Open to full-time roles & PFE.`;
+export const alt = `${profile.name}, ${profile.role}. Open to full-time roles.`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -25,7 +25,7 @@ export default async function Image() {
   const headline = "FULL-STACK, END TO END.";
   const name = profile.name.toUpperCase();
   const display = await googleFont("Unbounded", 800, headline + name + "MA.S");
-  const body = await googleFont("Archivo", 500, profile.tagline + "Open to full-time roles & PFE · Tunisia");
+  const body = await googleFont("Archivo", 500, profile.tagline + "Open to full-time roles · Tunisia");
 
   // textless backdrop generated with Higgsfield; all text stays real so it renders crisp
   const bg = await readFile(join(process.cwd(), "assets/og-bg.jpg"), "base64");
@@ -68,7 +68,7 @@ export default async function Image() {
             }}
           >
             <div style={{ width: 12, height: 12, borderRadius: 999, background: "#c6ff3d" }} />
-            Open to full-time roles & PFE
+            Open to full-time roles
           </div>
         </div>
 

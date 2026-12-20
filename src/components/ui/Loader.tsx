@@ -3,6 +3,7 @@
 import { useT } from "@/lib/i18n";
 import { useEffect, useRef, useState } from "react";
 import { gsap } from "@/lib/gsap";
+import WatchingAvatar from "@/components/ui/WatchingAvatar";
 
 /** Greeting the visitor from home first, then the rest of the world. */
 const GREETINGS = [
@@ -101,7 +102,7 @@ export default function Loader() {
     );
 
     // exit: hold, then a slow curtain lifts the whole frame away
-    tl.addLabel("exit", greetEnd + 0.85);
+    tl.addLabel("exit", greetEnd + 1.6); // long enough to notice the eyes following you
     tl.to(name, { yPercent: -12, autoAlpha: 0, filter: "blur(6px)", duration: 0.7, ease: "power2.inOut" }, "exit");
     tl.to(chrome, { autoAlpha: 0, duration: 0.5, ease: "power2.in" }, "exit");
     tl.fromTo(
@@ -147,7 +148,7 @@ export default function Loader() {
       <div className="relative flex w-full flex-col items-center px-6 text-center">
         <p data-code className="mono invisible mb-6 h-5 text-[0.85rem] text-[var(--sc-ink-soft)]" aria-hidden />
 
-        <div className="relative grid h-[clamp(4rem,13vw,10rem)] w-full place-items-center">
+        <div className="relative grid h-[15rem] w-full sm:h-[clamp(4rem,13vw,10rem)] place-items-center">
           {GREETINGS.map((g) => (
             <span
               key={g.lang}
@@ -160,8 +161,11 @@ export default function Loader() {
             </span>
           ))}
           <span data-name className="invisible absolute overflow-hidden pb-[0.12em]">
-            <span data-name-inner className="headline block text-[clamp(2.6rem,9vw,7rem)] text-[var(--sc-ink)] will-change-transform">
-              {t("Hi, I'm", "Salut, moi c'est")} <span className="text-[var(--sc-accent)]">Amine</span>.
+            <span data-name-inner className="headline flex flex-col-reverse items-center gap-[0.2em] text-[clamp(2.6rem,9vw,7rem)] sm:flex-row sm:gap-[0.25em] text-[var(--sc-ink)] will-change-transform">
+              <WatchingAvatar size={128} alt="" className="!h-[1.05em] !w-[1.05em] rounded-full bg-[#e8e0d2]" />
+              <span>
+                {t("Hi, I'm", "Salut, moi c'est")} <span className="text-[var(--sc-accent)]">Amine</span>.
+              </span>
             </span>
           </span>
         </div>
@@ -176,7 +180,7 @@ export default function Loader() {
             000
           </span>
         </div>
-        <p className="mono text-[0.75rem] text-[var(--sc-ink-soft)]">{t("Full-stack developer · opening workspace · click to skip", "Développeur full-stack · ouverture de l'espace de travail · cliquez pour passer")}</p>
+        <p className="mono px-6 text-center text-[0.75rem] text-[var(--sc-ink-soft)]">{t("Full-stack developer · opening workspace · click to skip", "Développeur full-stack · ouverture de l'espace de travail · cliquez pour passer")}</p>
       </div>
     </div>
   );
