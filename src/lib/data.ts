@@ -135,6 +135,19 @@ export const projects: Project[] = [
     featured: false,
   },
   {
+    title: "Nektar",
+    category: "Landing page · café-restaurant",
+    year: "2026",
+    summary: "Scroll-told landing page for a café-restaurant, in French and English.",
+    description:
+      "A landing page that walks you in: the shopfront, the doors opening onto the bar, then a day at the café from morning coffee to evening community. Smooth scroll and scroll-driven scenes, with a menu, reservations and a FR/EN switch.",
+    tech: ["Next.js", "TypeScript", "GSAP", "Lenis"],
+    status: "in-progress",
+    liveUrl: "https://nektar-webapp.vercel.app/",
+    image: "/projects/nektar.jpg",
+    featured: false,
+  },
+  {
     title: "Kibo",
     category: "Agency site",
     year: "2024",

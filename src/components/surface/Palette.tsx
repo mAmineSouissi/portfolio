@@ -20,7 +20,7 @@ function useItems(): Item[] {
       ...projects.map((p) => ({
         group: tr("Open project", "Ouvrir un projet"),
         label: `projects/${p.title}`,
-        hint: p.liveUrl ? tr("live", "en ligne") : tr("private", "privé"),
+        hint: p.status === "in-progress" ? tr("in progress", "en cours") : p.liveUrl ? tr("live", "en ligne") : tr("private", "privé"),
         run: () => openPeek(p.title),
       })),
       {

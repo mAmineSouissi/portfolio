@@ -45,6 +45,12 @@ export const projectsFr: Record<string, Pick<Project, "category" | "summary" | "
     description:
       "Une plateforme pour créateurs et marques, construite avec des animations avancées GSAP et Framer Motion. Composants réutilisables et entièrement responsive.",
   },
+  Nektar: {
+    category: "Landing page · café-restaurant",
+    summary: "Landing page racontée au scroll pour un café-restaurant, en français et en anglais.",
+    description:
+      "Une landing page qui vous fait entrer : la devanture, les portes qui s'ouvrent sur le bar, puis une journée au café, du café du matin à la communauté du soir. Scroll fluide et scènes pilotées par le scroll, avec menu, réservation et bascule FR/EN.",
+  },
   Kibo: {
     category: "Site d'agence",
     summary: "Site vitrine d'agence animé en 3D avec React Three Fiber.",
