@@ -9,6 +9,7 @@ import { useLocalized, useT } from "@/lib/i18n";
 import TechList from "@/components/ui/TechList";
 
 const live = projects.filter((p) => p.liveUrl && p.image);
+const shipped = live.filter((p) => p.status === "live").length; // in-progress previews get a monitor but not the "in production" count
 const others = projects.filter((p) => !live.includes(p));
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
 const ease = (v: number) => v * v * (3 - 2 * v); // smoothstep: slow start, so the tab is seen before it grows
@@ -80,13 +81,13 @@ export default function WorkAct() {
                 </span>
                 <span className="text-[var(--sc-ink)]">work.tsx</span>
                 <span className="t-com ml-auto">
-                  {live.length} {t("live", "en ligne")}
+                  {shipped} {t("live", "en ligne")}
                 </span>
               </div>
               <div ref={copy} className="mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center px-5 sm:px-8" style={{ opacity: 0 }}>
                 <p className="mono t-com text-[0.9rem]">{"// work.tsx"}</p>
                 <h2 className="headline mt-3 max-w-[16ch] text-[clamp(2.4rem,6vw,5.2rem)]">
-                  {t(`${live.length} products, live in production.`, `${live.length} produits, en ligne et en production.`)}
+                  {t(`${shipped} products, live in production.`, `${shipped} produits, en ligne et en production.`)}
                 </h2>
                 <p className="mt-5 max-w-[46ch] text-lg text-[var(--sc-ink-soft)]">
                   {t(
@@ -159,6 +160,7 @@ function Screen({ p: raw, i, refFn }: { p: Project; i: number; refFn: (el: HTMLL
             <div className="min-w-0">
               <p className="label">
                 {String(i + 1).padStart(2, "0")} / {String(live.length).padStart(2, "0")} · {p.year} · {p.category}
+                {p.status === "in-progress" && <span className="ml-2 rounded-full border border-[var(--sc-accent)] px-2 py-0.5 text-[var(--sc-accent)]">{t("in progress", "en cours")}</span>}
               </p>
               <h3 className="headline mt-1 text-[clamp(1.6rem,3vw,2.4rem)]">{p.title}</h3>
               <p className="mt-1 hidden max-w-[60ch] text-[var(--sc-ink-soft)] sm:block">{p.summary}</p>
