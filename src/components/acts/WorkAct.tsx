@@ -12,20 +12,15 @@ const live = projects.filter((p) => p.liveUrl && p.image);
 const shipped = live.filter((p) => p.status === "live").length; // in-progress previews get a monitor but not the "in production" count
 const others = projects.filter((p) => !live.includes(p));
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
-const ease = (v: number) => v * v * (3 - 2 * v); // smoothstep: slow start, so the tab is seen before it grows
 // the monitor's width: as wide as the column allows while it and its caption still fit the viewport
 const SCREEN_W = "w-[min(100%,calc((100svh-var(--chrome-top)-var(--chrome-bottom)-var(--graph-h)-13rem)*16/9))]";
 
 /**
- * work.tsx: the tab grows into a full window (the handoff), then every live project
+ * work.tsx: a plain intro next to an illustration, then every live project
  * gets its own curved monitor that tilts in, holds, and tilts away as you scroll.
  */
 export default function WorkAct() {
   const t = useT();
-  const intro = useRef<HTMLDivElement>(null);
-  const frame = useRef<HTMLDivElement>(null);
-  const chip = useRef<HTMLDivElement>(null);
-  const copy = useRef<HTMLDivElement>(null);
   const screens = useRef<(HTMLLIElement | null)[]>([]);
 
   useEffect(() => {
@@ -34,18 +29,6 @@ export default function WorkAct() {
     const tick = () => {
       raf = requestAnimationFrame(tick);
       const vh = innerHeight;
-
-      // A: tab → window. The frame's box grows from a tab-sized pill at the centre out to the full stage.
-      const ib = intro.current?.getBoundingClientRect();
-      const stage = frame.current?.parentElement?.getBoundingClientRect();
-      if (ib && stage && frame.current && ib.bottom > 0 && ib.top < vh) {
-        const q = still ? 1 : ease(clamp(-ib.top / ((ib.height - vh) * 0.8)));
-        const x = ((stage.width - 150) / 2) * (1 - q);
-        const y = ((stage.height - 38) / 2) * (1 - q);
-        Object.assign(frame.current.style, { inset: `${y}px ${x}px`, borderRadius: `${10 * (1 - q)}px`, borderColor: q > 0.98 ? "transparent" : "" });
-        if (chip.current) chip.current.style.opacity = String(1 - clamp(q * 4));
-        if (copy.current) copy.current.style.opacity = String(clamp((q - 0.55) / 0.35));
-      }
 
       // B: each monitor tilts in, holds, then tilts away.
       screens.current.forEach((li) => {
@@ -64,46 +47,32 @@ export default function WorkAct() {
 
   return (
     <section id="work" data-file="work" data-sc-act="flow" className="relative">
-      {/* A: the handoff */}
-      <div ref={intro} className="relative h-[150svh]">
-        <div className="sticky top-0 h-svh pb-[calc(var(--chrome-bottom)+var(--graph-h))] pt-[var(--chrome-top)]">
-          <div className="relative h-full w-full">
-            <div
-              ref={frame}
-              className="absolute flex flex-col overflow-hidden border border-[color-mix(in_oklab,var(--sc-accent)_55%,transparent)] bg-[var(--sc-surface)]"
-              style={{ inset: "45% 45%", borderRadius: 10 }}
-            >
-              <div className="mono flex h-10 shrink-0 items-center gap-3 border-b border-[var(--sc-hairline)] bg-[var(--surface-2)] px-4 text-[0.8rem] text-[var(--sc-ink-soft)]">
-                <span className="dots" aria-hidden>
-                  <i />
-                  <i />
-                  <i />
-                </span>
-                <span className="text-[var(--sc-ink)]">work.tsx</span>
-                <span className="t-com ml-auto">
-                  {shipped} {t("live", "en ligne")}
-                </span>
-              </div>
-              <div ref={copy} className="mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center px-5 sm:px-8" style={{ opacity: 0 }}>
-                <p className="mono t-com text-[0.9rem]">{"// work.tsx"}</p>
-                <h2 className="headline mt-3 max-w-[16ch] text-[clamp(2.4rem,6vw,5.2rem)]">
-                  {t(`${shipped} products, live in production.`, `${shipped} produits, en ligne et en production.`)}
-                </h2>
-                <p className="mt-5 max-w-[46ch] text-lg text-[var(--sc-ink-soft)]">
-                  {t(
-                    "Keep scrolling: each one gets its own screen. Open any of them live without leaving the page.",
-                    "Continuez à scroller : chacun a son propre écran. Ouvrez-les en direct sans quitter la page."
-                  )}
-                </p>
-              </div>
-            </div>
-            <div
-              ref={chip}
-              aria-hidden
-              className="mono pointer-events-none absolute left-1/2 top-1/2 flex h-[38px] w-[150px] -translate-x-1/2 -translate-y-1/2 items-center justify-center gap-2 text-[0.82rem] text-[var(--sc-ink)]"
-            >
-              <span className="text-[0.68rem] font-bold text-[var(--syn-key)]">tsx</span> work.tsx
-            </div>
+      {/* the intro: what follows, said plainly next to a picture of it */}
+      <div className="act-pad flex min-h-svh items-center">
+        <div className="mx-auto grid w-full max-w-6xl items-center gap-8 lg:grid-cols-[1fr_1.15fr] lg:gap-12">
+          <div>
+            <p className="mono t-com text-[0.9rem]">{"// work.tsx"}</p>
+            <h2 className="headline mt-3 max-w-[16ch] text-[clamp(2.4rem,5.4vw,4.8rem)]">
+              {t(`${shipped} products, live in production.`, `${shipped} produits, en ligne et en production.`)}
+            </h2>
+            <p className="mt-5 max-w-[46ch] text-lg text-[var(--sc-ink-soft)]">
+              {t(
+                "Keep scrolling: each one gets its own screen. Open any of them live without leaving the page.",
+                "Continuez à scroller : chacun a son propre écran. Ouvrez-les en direct sans quitter la page."
+              )}
+            </p>
+          </div>
+          <div className="relative aspect-[1400/1046] overflow-hidden rounded-[14px] border border-[var(--sc-hairline)]">
+            <Image
+              src="/desk.jpg"
+              alt={t(
+                "Illustration: Amine at his desk, coding in front of three monitors showing a website, an online shop and a mobile app",
+                "Illustration : Amine à son bureau, qui code devant trois écrans affichant un site, une boutique en ligne et une app mobile"
+              )}
+              fill
+              sizes="(min-width: 1024px) 55vw, 100vw"
+              className="object-cover"
+            />
           </div>
         </div>
       </div>
