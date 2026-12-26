@@ -7,21 +7,29 @@ import { openPeek } from "@/lib/store";
 import { prefersReducedMotion } from "@/lib/gsap";
 import { useLocalized, useT } from "@/lib/i18n";
 import TechList from "@/components/ui/TechList";
+import WatchingAvatar from "@/components/ui/WatchingAvatar";
 
 const live = projects.filter((p) => p.liveUrl && p.image);
 const shipped = live.filter((p) => p.status === "live").length; // in-progress previews get a monitor but not the "in production" count
 const others = projects.filter((p) => !live.includes(p));
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
+const ease = (v: number) => v * v * (3 - 2 * v);
+const TILE = 132; // the app-icon tile the window opens from, in px
 // the monitor's width: as wide as the column allows while it and its caption still fit the viewport
 const SCREEN_W = "w-[min(100%,calc((100svh-var(--chrome-top)-var(--chrome-bottom)-var(--graph-h)-13rem)*16/9))]";
 
 /**
- * work.tsx: a plain intro next to an illustration, then every live project
+ * work.tsx: the avatar sits in an app-icon tile, the tile opens into the full window
+ * (headline + illustration), then every live project
  * gets its own curved monitor that tilts in, holds, and tilts away as you scroll.
  */
 export default function WorkAct() {
   const t = useT();
   const screens = useRef<(HTMLLIElement | null)[]>([]);
+  const intro = useRef<HTMLDivElement>(null);
+  const frame = useRef<HTMLDivElement>(null);
+  const icon = useRef<HTMLDivElement>(null);
+  const copy = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const still = prefersReducedMotion();
@@ -29,6 +37,20 @@ export default function WorkAct() {
     const tick = () => {
       raf = requestAnimationFrame(tick);
       const vh = innerHeight;
+
+      // A: the opening. Hold on the avatar tile, then the tile grows into the full window.
+      const ib = intro.current?.getBoundingClientRect();
+      const stage = frame.current?.parentElement?.getBoundingClientRect();
+      if (ib && stage && frame.current && ib.bottom > 0 && ib.top < vh) {
+        const p = still ? 1 : clamp(-ib.top / ((ib.height - vh) * 0.9));
+        const q = ease(clamp((p - 0.18) / 0.62)); // 0–18%: the tile alone; 18–80%: it opens
+        const x = ((stage.width - TILE) / 2) * (1 - q);
+        const y = ((stage.height - TILE) / 2) * (1 - q);
+        Object.assign(frame.current.style, { inset: `${y}px ${x}px`, borderRadius: `${30 * (1 - q) + 2 * q}px`, borderColor: q > 0.98 ? "transparent" : "" });
+        // the tile's avatar and caption leave as the window opens
+        if (icon.current) icon.current.style.opacity = String(1 - clamp(q * 3));
+        if (copy.current) copy.current.style.opacity = String(clamp((q - 0.55) / 0.35)); // fills in while the window is still opening
+      }
 
       // B: each monitor tilts in, holds, then tilts away.
       screens.current.forEach((li) => {
@@ -47,32 +69,50 @@ export default function WorkAct() {
 
   return (
     <section id="work" data-file="work" data-sc-act="flow" className="relative">
-      {/* the intro: what follows, said plainly next to a picture of it */}
-      <div className="act-pad flex min-h-svh items-center">
-        <div className="mx-auto grid w-full max-w-6xl items-center gap-8 lg:grid-cols-[1fr_1.15fr] lg:gap-12">
-          <div>
-            <p className="mono t-com text-[0.9rem]">{"// work.tsx"}</p>
-            <h2 className="headline mt-3 max-w-[16ch] text-[clamp(2.4rem,5.4vw,4.8rem)]">
-              {t(`${shipped} products, live in production.`, `${shipped} produits, en ligne et en production.`)}
-            </h2>
-            <p className="mt-5 max-w-[46ch] text-lg text-[var(--sc-ink-soft)]">
-              {t(
-                "Keep scrolling: each one gets its own screen. Open any of them live without leaving the page.",
-                "Continuez à scroller : chacun a son propre écran. Ouvrez-les en direct sans quitter la page."
-              )}
-            </p>
-          </div>
-          <div className="relative aspect-[1400/1046] overflow-hidden rounded-[14px] border border-[var(--sc-hairline)]">
-            <Image
-              src="/desk.jpg"
-              alt={t(
-                "Illustration: Amine at his desk, coding in front of three monitors showing a website, an online shop and a mobile app",
-                "Illustration : Amine à son bureau, qui code devant trois écrans affichant un site, une boutique en ligne et une app mobile"
-              )}
-              fill
-              sizes="(min-width: 1024px) 55vw, 100vw"
-              className="object-cover"
-            />
+      {/* A: the opening */}
+      <div ref={intro} className="relative h-[220svh]">
+        <div className="sticky top-0 h-svh pb-[calc(var(--chrome-bottom)+var(--graph-h))] pt-[var(--chrome-top)]">
+          <div className="relative h-full w-full">
+            <div
+              ref={frame}
+              className="absolute flex flex-col overflow-hidden border border-[color-mix(in_oklab,var(--sc-accent)_55%,transparent)] bg-[var(--sc-surface)]"
+              style={{ inset: `calc(50% - ${TILE / 2}px)`, borderRadius: 30 }}
+            >
+              <div ref={copy} className="mx-auto grid w-full max-w-6xl flex-1 content-center items-center gap-6 overflow-hidden px-5 py-4 sm:px-8 lg:grid-cols-[1fr_1.15fr] lg:gap-12" style={{ opacity: 0 }}>
+                <div>
+                  <p className="mono t-com text-[0.9rem]">{"// work.tsx"}</p>
+                  <h2 className="headline mt-3 max-w-[16ch] text-[clamp(2.2rem,5.4vw,4.8rem)]">
+                    {t(`${shipped} products, live in production.`, `${shipped} produits, en ligne et en production.`)}
+                  </h2>
+                  <p className="mt-4 max-w-[46ch] text-[var(--sc-ink-soft)] sm:text-lg">
+                    {t(
+                      "Keep scrolling: each one gets its own screen. Open any of them live without leaving the page.",
+                      "Continuez à scroller : chacun a son propre écran. Ouvrez-les en direct sans quitter la page."
+                    )}
+                  </p>
+                </div>
+                {/* capped by height so headline + picture always fit the window */}
+                <div className="relative mx-auto aspect-[1400/1046] w-full max-w-[min(100%,calc(46svh*1.338))] overflow-hidden rounded-[14px] border border-[var(--sc-hairline)] lg:max-w-[min(100%,calc(60svh*1.338))]">
+                  <Image
+                    src="/desk.jpg"
+                    alt={t(
+                      "Illustration: Amine at his desk, coding in front of three monitors showing a website, an online shop and a mobile app",
+                      "Illustration : Amine à son bureau, qui code devant trois écrans affichant un site, une boutique en ligne et une app mobile"
+                    )}
+                    fill
+                    sizes="(min-width: 1024px) 55vw, 100vw"
+                    className="object-cover"
+                  />
+                </div>
+              </div>
+            </div>
+            {/* the tile's face: the avatar, eyes on the cursor, and the file it opens */}
+            <div ref={icon} aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center">
+              <WatchingAvatar size={96} alt="" className="rounded-full bg-[#e8e0d2]" />
+              <span className="mono absolute top-[calc(50%+86px)] whitespace-nowrap text-[0.85rem] text-[var(--sc-ink)]">
+                <span className="text-[0.7rem] font-bold text-[var(--syn-key)]">tsx</span> work.tsx
+              </span>
+            </div>
           </div>
         </div>
       </div>
